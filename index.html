@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>氣泡排序法 測試</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #0f172a; color: #e2e8f0; }
+        .card { background: #1e293b; padding: 20px; border-radius: 10px; margin-top: 20px;}
+        button { padding: 10px 15px; cursor: pointer; background: #38bdf8; border: none; border-radius: 5px; font-weight: bold;}
+    </style>
+</head>
+<body>
+
+    <h2>氣泡排序法 Bubble Sort</h2>
+    <p>原始陣列: <span id="originalArray"></span></p>
+    <button onclick="runSort()">開始排序</button>
+    
+    <div class="card">
+        <p>排序結果: <span id="sortedArray">等待排序...</span></p>
+    </div>
+
+    <script>
+        // 預設陣列
+        let arr = [45, 12, 85, 32, 89, 39, 67, 44, 25, 10];
+        document.getElementById("originalArray").innerText = arr.join(", ");
+
+        function runSort() {
+            // 複製一份陣列以免改到原始資料
+            let data = [...arr]; 
+            let n = data.length;
+            
+            for (let i = 0; i < n - 1; i++) {
+                let swapped = false;
+                for (let j = 0; j < n - 1 - i; j++) {
+                    if (data[j] > data[j + 1]) {
+                        // 交換
+                        let temp = data[j];
+                        data[j] = data[j + 1];
+                        data[j + 1] = temp;
+                        swapped = true;
+                    }
+                }
+                if (!swapped) break;
+            }
+            
+            // 將結果顯示在網頁上
+            document.getElementById("sortedArray").innerText = data.join(", ");
+        }
+    </script>
+</body>
+</html>
