@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>進階氣泡排序法展示</title>
+    <style>
+        /* 基礎設定與漸層背景 */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 40px 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: #fff; 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        /* 毛玻璃卡片設計 */
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            padding: 30px; 
+            border-radius: 15px; 
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        h2 { margin-top: 0; text-align: center; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+        .array-box { font-size: 1.2rem; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; margin: 15px 0; letter-spacing: 2px;}
+        
+        /* 漸層按鈕 */
+        button { 
+            padding: 12px 24px; cursor: pointer; background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); 
+            border: none; border-radius: 50px; font-weight: bold; color: #333; font-size: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block; margin: 0 auto 20px auto;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        
+        /* 導覽列按鈕 (用來切換網頁) */
+        .nav-link {
+            display: inline-block; margin-bottom: 20px; color: #fff; text-decoration: none;
+            background: rgba(255,255,255,0.2); padding: 8px 15px; border-radius: 20px; transition: 0.3s;
+        }
+        .nav-link:hover { background: rgba(255,255,255,0.4); }
+        
+        /* 步驟紀錄區 */
+        .log-area { font-family: monospace; font-size: 0.9rem; line-height: 1.6; max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="nav-link">⬅️ 返回基礎版 (index.html)</a>
+
+    <div class="glass-card">
+        <h2>✨ 進階氣泡排序 (過程解析)</h2>
+        <p>原始陣列：</p>
+        <div class="array-box" id="originalArray"></div>
+        
+        <button onclick="runAdvancedSort()">▶ 開始排序並顯示步驟</button>
+        
+        <p>排序結果：</p>
+        <div class="array-box" id="sortedArray">等待排序...</div>
+        
+        <p>執行步驟紀錄：</p>
+        <div class="log-area" id="processLog">尚未開始執行。</div>
+    </div>
+
+    <script>
+        let arr = [45, 12, 85, 32, 89, 39, 67, 44, 25, 10];
+        document.getElementById("originalArray").innerText = arr.join(", ");
+
+        function runAdvancedSort() {
+            let data = [...arr]; 
+            let n = data.length;
+            let logHTML = ""; // 用來儲存步驟文字
+            
+            for (let i = 0; i < n - 1; i++) {
+                let swapped = false;
+                logHTML += `<div style="color: #fecfef;">--- 第 ${i + 1} 回合開始 ---</div>`;
+                
+                for (let j = 0; j < n - 1 - i; j++) {
+                    if (data[j] > data[j + 1]) {
+                        logHTML += `交換 ${data[j]} 和 ${data[j+1]} <br>`;
+                        let temp = data[j];
+                        data[j] = data[j + 1];
+                        data[j + 1] = temp;
+                        swapped = true;
+                    }
+                }
+                logHTML += `目前狀態: [${data.join(", ")}]<br><br>`;
+                if (!swapped) {
+                    logHTML += `<span style="color: #a8ff78;">提早完成！沒有發生交換。</span><br>`;
+                    break;
+                }
+            }
+            
+            document.getElementById("sortedArray").innerText = data.join(", ");
+            document.getElementById("processLog").innerHTML = logHTML;
+        }
+    </script>
+</body>
+</html>
