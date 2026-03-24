@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>視覺化選擇排序法 Selection Sort</title>
+    <style>
+        /* 基礎版面與深色主題設定 */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background: #0f172a; color: #e2e8f0; text-align: center; }
+        .header-section { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
+        .nav-links a { display: inline-block; margin-bottom: 15px; color: #38bdf8; text-decoration: none; border: 1px solid #38bdf8; padding: 5px 15px; border-radius: 5px; transition: all 0.3s ease; }
+        .nav-links a:hover { background: #38bdf8; color: #0f172a; }
+        .controls { background: #1e293b; padding: 15px 25px; border-radius: 10px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.3); margin-top: 10px; }
+        button { padding: 10px 20px; margin: 0 5px; cursor: pointer; background: #38bdf8; color: #0f172a; border: none; border-radius: 5px; font-weight: bold; font-size: 16px; transition: background 0.2s; }
+        button:hover { background: #7dd3fc; }
+        button:disabled { background: #475569; cursor: not-allowed; color: #94a3b8;}
+        #status-text { margin: 15px 0; font-size: 1.1em; color: #fbbf24; font-weight: bold; min-height: 1.2em; }
+        #visualization-container { display: flex; justify-content: center; align-items: flex-end; height: 300px; gap: 8px; margin: 20px auto; padding: 20px; background: #1e293b; border-radius: 10px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); max-width: 600px; }
+        .bar-wrapper { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 40px; }
+        .bar { width: 100%; background-color: #38bdf8; border-radius: 4px 4px 0 0; transition: height 0.3s ease, background-color 0.1s ease; display: flex; justify-content: center; align-items: flex-start; padding-top: 5px; color: #0f172a; font-weight: bold; font-size: 14px; }
+
+        /* 專業資訊卡片與表格樣式 */
+        .card { background: #1e293b; padding: 25px; border-radius: 10px; margin-top: 30px; text-align: left; max-width: 800px; margin-left: auto; margin-right: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .card h3, .card h4 { color: #38bdf8; margin-top: 0; border-bottom: 1px solid #334155; padding-bottom: 10px;}
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; background-color: #0f172a; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px 15px; border: 1px solid #334155; text-align: center; }
+        th { background-color: #0284c7; color: #ffffff; font-weight: bold; }
+        td { color: #e2e8f0; }
+        code { background: #334155; padding: 2px 6px; border-radius: 4px; color: #7dd3fc;}
+        pre { background: #0f172a; padding: 15px; border-radius: 8px; overflow-x: auto; border: 1px solid #334155; color: #e2e8f0; font-family: 'Courier New', Courier, monospace;}
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <div class="nav-links">
+            <a href="index.html">⬅️ 回首頁</a>
+        </div>
+        <h2>🎯 視覺化選擇排序法 (Selection Sort)</h2>
+    </div>
+    
+    <div class="controls">
+        <button id="generateBtn" onclick="generateArray()">🎲 隨機陣列</button>
+        <button id="sortBtn" onclick="runVisualSelectionSort()">▶️ 開始排序動畫</button>
+    </div>
+
+    <div id="status-text">準備就緒，請點擊開始。</div>
+
+    <div id="visualization-container"></div>
+
+    <div class="card">
+        <h3>📊 演算法分析 (Algorithm Analysis)</h3>
+        
+        <h4>時間與空間複雜度 (Complexity)</h4>
+        <table>
+            <tr>
+                <th>最佳時間複雜度</th>
+                <th>平均時間複雜度</th>
+                <th>最壞時間複雜度</th>
+                <th>空間複雜度</th>
+                <th>穩定性</th>
+            </tr>
+            <tr>
+                <td>O(n<sup>2</sup>)</td>
+                <td>O(n<sup>2</sup>)</td>
+                <td>O(n<sup>2</sup>)</td>
+                <td>O(1)</td>
+                <td>不穩定 (Unstable)</td>
+            </tr>
+        </table>
+        <p style="font-size: 0.9em; color: #94a3b8;">* 註：選擇排序法無論陣列初始狀態為何，都需要遍歷尋找最小值，因此時間複雜度恆為 O(n<sup>2</sup>)。由於跨越交換的特性，它通常是不穩定的排序法。</p>
+
+        <h4>📝 偽代碼 (Pseudocode)</h4>
+        <pre><code>procedure selectionSort(A : list of sortable items)
+    n = length(A)
+    for i = 0 to n - 1 do
+        min_idx = i
+        for j = i + 1 to n do
+            if A[j] < A[min_idx] then
+                min_idx = j
+            end if
+        end for
+        
+        if min_idx != i then
+            swap(A[i], A[min_idx])
+        end if
+    end for
+end procedure</code></pre>
+    </div>
+
+    <script>
+        const COLOR_DEFAULT = "#38bdf8";  
+        const COLOR_SCAN = "#fbbf24";     
+        const COLOR_MIN = "#a855f7";      
+        const COLOR_SWAP = "#ef4444";     
+        const COLOR_SORTED = "#22c55e";   
+
+        let arr = [];
+        const container = document.getElementById("visualization-container");
+        const statusText = document.getElementById("status-text");
+        const delayTime = 300; 
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        function generateArray() {
+            arr = [];
+            container.innerHTML = ''; 
+            statusText.innerText = "已產生隨機陣列。";
+            statusText.style.color = "#fbbf24";
+            for (let i = 0; i < 10; i++) {
+                let val = Math.floor(Math.random() * 90) + 10;
+                arr.push(val);
+                const barWrapper = document.createElement("div");
+                barWrapper.className = "bar-wrapper";
+                const bar = document.createElement("div");
+                bar.className = "bar";
+                bar.style.height = `${val * 2.5}px`; 
+                bar.innerText = val;
+                barWrapper.appendChild(bar);
+                container.appendChild(barWrapper);
+            }
+        }
+
+        function updateBarInfo(bar, value) {
+            bar.style.height = `${value * 2.5}px`;
+            bar.innerText = value;
+        }
+
+        function resetUnsortedColors(bars, start, end, excludeIdx) {
+            for (let k = start; k <= end; k++) {
+                if (k !== excludeIdx) {
+                    bars[k].style.backgroundColor = COLOR_DEFAULT;
+                }
+            }
+        }
+
+        async function runVisualSelectionSort() {
+            document.getElementById("generateBtn").disabled = true;
+            document.getElementById("sortBtn").disabled = true;
+            let data = arr; 
+            let bars = document.getElementsByClassName("bar");
+            let n = data.length;
+            statusText.innerText = "選擇排序開始...";
+
+            for (let i = 0; i < n - 1; i++) {
+                let minIdx = i;
+                bars[i].style.backgroundColor = COLOR_MIN; 
+                statusText.innerText = `輪次 ${i+1}: 假設索引 ${i} (值 ${data[i]}) 為最小值。`;
+                await sleep(delayTime * 1.5); 
+
+                for (let j = i + 1; j < n; j++) {
+                    bars[j].style.backgroundColor = COLOR_SCAN;
+                    statusText.innerText = `輪次 ${i+1}: 掃描中，比較索引 ${minIdx} 與 ${j}。`;
+                    await sleep(delayTime);
+
+                    if (data[j] < data[minIdx]) {
+                        statusText.innerText = `輪次 ${i+1}: 發現更小值 (${data[j]})！更新最小值索引為 ${j}。`;
+                        if (minIdx !== i) {
+                            bars[minIdx].style.backgroundColor = COLOR_DEFAULT;
+                        } else {
+                            bars[i].style.backgroundColor = COLOR_DEFAULT; 
+                        }
+                        minIdx = j;
+                        bars[minIdx].style.backgroundColor = COLOR_MIN; 
+                        await sleep(delayTime * 1.5);
+                    } else {
+                        bars[j].style.backgroundColor = COLOR_DEFAULT;
+                    }
+                    resetUnsortedColors(bars, i, n-1, minIdx);
+                }
+
+                if (minIdx !== i) {
+                    statusText.innerText = `輪次 ${i+1}: 掃描結束。將起始點 ${i} 與最小值索引 ${minIdx} 交換。`;
+                    statusText.style.color = COLOR_SWAP;
+                    bars[i].style.backgroundColor = COLOR_SWAP;
+                    bars[minIdx].style.backgroundColor = COLOR_SWAP;
+                    await sleep(delayTime * 2);
+                    let temp = data[i];
+                    data[i] = data[minIdx];
+                    data[minIdx] = temp;
+                    updateBarInfo(bars[i], data[i]);
+                    updateBarInfo(bars[minIdx], data[minIdx]);
+                    await sleep(delayTime * 1.5);
+                    bars[minIdx].style.backgroundColor = COLOR_DEFAULT;
+                } else {
+                    statusText.innerText = `輪次 ${i+1}: 起始點本身就是最小值，不需交換。`;
+                }
+                bars[i].style.backgroundColor = COLOR_SORTED;
+                statusText.style.color = COLOR_DEFAULT; 
+                await sleep(delayTime);
+            }
+            bars[n - 1].style.backgroundColor = COLOR_SORTED;
+            statusText.innerText = "🏆 排序完成！";
+            statusText.style.color = COLOR_SORTED;
+            document.getElementById("generateBtn").disabled = false;
+            document.getElementById("sortBtn").disabled = false;
+        }
+        window.onload = generateArray;
+    </script>
+</body>
+</html>
