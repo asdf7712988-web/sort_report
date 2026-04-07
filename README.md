@@ -1,5 +1,7 @@
 # 📊 視覺化排序演算法 (Visualized Sorting Algorithms)
 
+🔗 **專案 GitHub 連結**：[https://github.com/asdf7712988-web/sort_report.git](https://github.com/asdf7712988-web/sort_report.git)
+
 這是一個基於 HTML, CSS 與 JavaScript 打造的網頁前端專案。透過生動的長條圖動畫，直觀地展示了各種經典排序演算法的運作原理。
 
 本專案不僅包含動態的視覺化過程，還附帶了專業的**時間/空間複雜度分析**與**偽代碼 (Pseudocode)**，適合作為演算法學習與展示的教材。
@@ -37,7 +39,11 @@
 
 ---
 
-## 🛠️ 如何執行 (How to Run)
-1. 將本專案 Clone 到本地端。
+## 🧠 核心技術概念：遞迴 (Recursion)
+
+本專案在實作「合併排序法」時，深度應用了**遞迴**的程式設計技巧。
+
+**什麼是遞迴？**
+簡單來說，遞迴就是**「函式在執行過程中，自己呼叫自己」**。要寫出一個
 2. 使用瀏覽器直接開啟 `index.html` 即可開始體驗。
 3. 建議使用 VS Code 的 `Live Server` 套件開啟，以獲得最佳體驗。
